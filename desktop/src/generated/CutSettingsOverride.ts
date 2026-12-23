@@ -31,6 +31,10 @@ paper_size?: Size,
  */
 margin?: number, 
 /**
+ * Edge of the paper left unprinted, inches.
+ */
+print_margin?: number, 
+/**
  * Print and scan alignment marks.
  */
 scan_alignment?: boolean, 

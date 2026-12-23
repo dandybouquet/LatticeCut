@@ -276,6 +276,7 @@ export const DEFAULT_CUT_SETTINGS: CutSettings = {
   score_tool: "scorer",
   paper_size: { width: 12, height: 12 },
   margin: 0.25,
+  print_margin: 0.25,
   scan_alignment: false,
   alignment_width: 1,
   alignment_thickness: 0.0625,

@@ -10,6 +10,8 @@ cut_tool = "blade"
 score_tool = "scorer"
 paper_size = { width = 12.0, height = 12.0 }
 margin = 0.25
+# Edge of the paper left unprinted; doesn't limit where pieces go.
+print_margin = 0.25
 # Print alignment marks in the paper's corners and scan them before cutting.
 scan_alignment = false
 alignment_width = 1.0

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, watchEffect } from "vue";
 import { useCommands } from "../app/commands";
+import { useFiles } from "../app/files";
 import { usePanelWidth } from "../app/panels";
+import { setPrintPaper } from "../bridge";
 import CanvasStage from "../canvas/CanvasStage.vue";
 import { staticScene } from "../canvas/scene";
 import CanvasToolbar from "../components/CanvasToolbar.vue";
@@ -18,6 +20,8 @@ import {
   type PrintItem,
   type PrintPage,
   paintImages,
+  pdfPages,
+  printArea,
   printDocument,
   type Side,
 } from "../model/print";
@@ -41,6 +45,7 @@ const settings = computed(() =>
     : editor.appCutSettings,
 );
 const paper = computed(() => settings.value.paper_size);
+const printMargin = computed(() => settings.value.print_margin);
 
 const SIDES: { side: Side; label: string }[] = [
   { side: "front", label: "Front" },
@@ -53,14 +58,14 @@ const pages = computed<Record<Side, PrintItem[]>>(() => {
   return { front, back };
 });
 /**
- * A side's preview markup, cropped to the paper like the printed page. In
+ * A side's preview markup, cropped to the print margin like the printed page. In
  * wireframe, each item's whole outline instead, past the paper's edges too;
  * without fill, vector items are outlines and pictures still show.
  */
 const markup = (items: PrintItem[]) => {
   if (editor.wireframe) return items.map(itemOutlineSvg).join("");
   const body = items.map((i) => (i.image || editor.showFill ? itemSvg(i) : itemOutlineSvg(i))).join("");
-  return croppedSvg(paper.value, body);
+  return croppedSvg(paper.value, printMargin.value, body);
 };
 
 /** Nothing on the stages is selectable; the pages are drawn in their slots. */
@@ -132,7 +137,7 @@ function print(sides: Side[]) {
   if (!m) return;
   printPages(
     m.name,
-    sides.map((side) => ({ side, items: pages.value[side] })),
+    sides.map((side) => ({ side, items: pages.value[side], margin: printMargin.value })),
   );
 }
 
@@ -141,8 +146,24 @@ function printAll() {
   if (layout.value && allPages.value.length) printPages(layout.value.name, allPages.value);
 }
 
+const files = useFiles();
+const exporting = ref(false);
+
+/** Exports the pages {@link printAll} prints as a PDF. */
+async function exportAll() {
+  const l = layout.value;
+  if (!l || !allPages.value.length) return;
+  exporting.value = true;
+  try {
+    await files.exportPdfAs(l.name, pdfPages(paper.value, allPages.value, editor.printOffsets));
+  } finally {
+    exporting.value = false;
+  }
+}
+
 /** Prints `pages` from a hidden frame, at real size. */
 function printPages(title: string, list: PrintPage[]) {
+  const size = list[0]?.paper ?? paper.value;
   const html = printDocument(title, paper.value, list, editor.printOffsets);
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
@@ -166,7 +187,13 @@ function printPages(title: string, list: PrintPage[]) {
       removeImages();
     }, 60_000);
   };
-  void paintImages(win.document, document).then(go);
+  setPrintPaper(size)
+    .then(() => paintImages(win.document, document))
+    .then(go)
+    .catch((e) => {
+      frame.remove();
+      notices.error(`Couldn't print: ${e}`);
+    });
 }
 </script>
 
@@ -213,6 +240,19 @@ function printPages(title: string, list: PrintPage[]) {
         >
           Print all ({{ allSheets }})
         </button>
+        <button
+          type="button"
+          class="btn px-2 py-1 text-xs"
+          :disabled="!allSheets || exporting"
+          :title="
+            allDuplex
+              ? `Every mat in this layout as one PDF: front then back for each, to print double-sided`
+              : `Every mat in this layout as one PDF, fronts only`
+          "
+          @click="exportAll"
+        >
+          {{ exporting ? "Exporting…" : "Export to PDF" }}
+        </button>
       </div>
     </CanvasToolbar>
 
@@ -258,6 +298,16 @@ function printPages(title: string, list: PrintPage[]) {
                 <EdgeRulers v-if="editor.showRulers" :size="paper" />
               </template>
               <template #over>
+                <rect
+                  v-if="printMargin > 0"
+                  v-bind="printArea(paper, printMargin)"
+                  fill="none"
+                  class="stroke-zinc-400"
+                  stroke-width="1"
+                  stroke-dasharray="4 4"
+                  vector-effect="non-scaling-stroke"
+                  pointer-events="none"
+                />
                 <!-- Markup from itemSvg and itemOutlineSvg, with attributes escaped. -->
                 <g v-html="markup(pages[s.side])" />
               </template>

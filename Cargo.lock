@@ -1835,10 +1835,15 @@ dependencies = [
 name = "latticecut-desktop"
 version = "0.4.0"
 dependencies = [
+ "base64 0.21.7",
+ "gtk",
+ "image",
+ "kurbo",
  "latticecut-core",
  "latticecut-device",
  "latticecut-plugin",
  "latticecut-sim",
+ "pdf-writer",
  "serde",
  "serde_json",
  "tauri",
@@ -1847,6 +1852,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "ts-rs",
+ "webkit2gtk",
 ]
 
 [[package]]
@@ -2403,6 +2409,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdf-writer"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5df03c7d216de06f93f398ef06f1385a60f2c597bb96f8195c8d98e08a26b1d5"
+dependencies = [
+ "bitflags 2.13.2",
+ "itoa",
+ "memchr",
+ "ryu",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2830,6 +2848,12 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "ryu"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "same-file"

@@ -5,6 +5,8 @@ mod device;
 mod drivers;
 mod log;
 mod menu;
+mod pdf;
+mod print;
 mod project;
 mod state;
 
@@ -48,9 +50,13 @@ const APP_FOLDER: &str = "LatticeCut";
 /// data in a folder named after the app identifier.
 fn open_main_window(app: &tauri::App, data_dir: PathBuf) -> tauri::Result<()> {
     for config in &app.config().app.windows {
-        WebviewWindowBuilder::from_config(app, config)?
+        let window = WebviewWindowBuilder::from_config(app, config)?
             .data_directory(data_dir.clone())
             .build()?;
+        #[cfg(target_os = "linux")]
+        print::use_real_size(&window)?;
+        #[cfg(not(target_os = "linux"))]
+        let _ = window;
     }
     Ok(())
 }
@@ -66,6 +72,8 @@ pub fn run() {
             let state = AppState::load(ConfigDir::new(dir.clone()));
             let menu = menu::build(app.handle(), &state.recent_files())?;
             app.manage(state);
+            #[cfg(target_os = "linux")]
+            app.manage(print::PrintPaper::default());
             let log_dir = Some(local_dir.join("logs"));
             app.manage(log::AppLog::open(log_dir.clone()));
             app.manage(device::DeviceManager::new(app.handle(), log_dir, Some(dir)));
@@ -87,6 +95,8 @@ pub fn run() {
             project::set_import_settings,
             project::set_alignment_offset,
             project::set_print_offsets,
+            print::set_print_paper,
+            pdf::export_pdf,
             project::clear_recent_files,
             project::get_materials,
             project::open_project,

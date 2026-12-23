@@ -11,10 +11,17 @@ and this project adheres to
 ### Added
 
 - Linux AppImage (x86-64).
+- Print view: Export to PDF saves every mat's front and back at real size, to
+  print later.
+- Cut settings: a print margin (0.25 in by default), separate from the cut
+  margin. Nothing is printed that close to the paper's edge, so a printer's own
+  margins don't get in the way; pieces can still be placed there.
 
 ### Fixed
 
 - Print view: printing pictures on Linux did nothing, or left them blank.
+- Print view: pages printed on Linux were moved in by the printer's margins and
+  shrunk to fit, so print then cut didn't line up. They now print at real size.
 
 ## [0.4.0] - 2026-12-23
 

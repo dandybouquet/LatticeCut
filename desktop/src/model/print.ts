@@ -1,6 +1,8 @@
 import { imageSrc } from "../bridge";
 import type { Action } from "../generated/Action";
 import type { CutSettings } from "../generated/CutSettings";
+import type { PdfItem } from "../generated/PdfItem";
+import type { PdfPage } from "../generated/PdfPage";
 import type { PieceImage } from "../generated/PieceImage";
 import type { PrintOffsets } from "../generated/PrintOffsets";
 import type { Size } from "../generated/Size";
@@ -142,26 +144,40 @@ export function itemOutlineSvg(item: PrintItem): string {
   return `<path d="${esc(item.path)}" transform="${toSvg(item.matrix)}" fill="none" fill-rule="evenodd" stroke="${esc(stroke)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
 }
 
-/**
- * Page markup cropped to the sheet: an inner SVG viewport the size of the
- * paper, so nothing reaching past an edge is drawn (or printed).
- */
-export function croppedSvg(paper: Size, markup: string): string {
-  return `<svg x="0" y="0" width="${paper.width}" height="${paper.height}" overflow="hidden">${markup}</svg>`;
+/** The part of `paper` that prints: all but `margin` along each edge. */
+export function printArea(paper: Size, margin: number): { x: number; y: number; width: number; height: number } {
+  const m = Math.max(0, margin);
+  return { x: m, y: m, width: Math.max(0, paper.width - 2 * m), height: Math.max(0, paper.height - 2 * m) };
 }
 
-/** A page as a standalone SVG at real size, its content moved by `shift` (page inches) and cropped to the paper. */
-export function pageSvg(paper: Size, items: PrintItem[], shift: Vec = { x: 0, y: 0 }): string {
+/**
+ * Page markup cropped to what prints (see {@link printArea}): an inner SVG
+ * viewport of that size, so nothing reaching past it is drawn (or printed).
+ * What is inside stays where it is.
+ */
+export function croppedSvg(paper: Size, margin: number, markup: string): string {
+  const { x, y, width, height } = printArea(paper, margin);
+  if (!width || !height) return "";
+  return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}" overflow="hidden">${markup}</svg>`;
+}
+
+/**
+ * A page as a standalone SVG at real size, its content moved by `shift` (page
+ * inches), then cropped to the paper inset by `margin`.
+ */
+export function pageSvg(paper: Size, margin: number, items: PrintItem[], shift: Vec = { x: 0, y: 0 }): string {
   const { width: w, height: h } = paper;
   const body = items.map(itemSvg).join("");
   const content = shift.x || shift.y ? `<g transform="translate(${shift.x} ${shift.y})">${body}</g>` : body;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}in" height="${h}in" viewBox="0 0 ${w} ${h}">${croppedSvg(paper, content)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}in" height="${h}in" viewBox="0 0 ${w} ${h}">${croppedSvg(paper, margin, content)}</svg>`;
 }
 
 /** One sheet side to print: its items, and the printer offset to cancel. */
 export interface PrintPage {
   side: Side;
   items: PrintItem[];
+  /** Edge of the paper left unprinted, inches. */
+  margin: number;
   /** This page's paper, when pages differ; the document's otherwise. */
   paper?: Size;
 }
@@ -171,12 +187,13 @@ export function matPrint(
   placed: PlacedInstance[],
   matId: string,
   cs: CutSettings,
-): { paper: Size; front: PrintItem[]; back: PrintItem[] } {
+): { paper: Size; margin: number; front: PrintItem[]; back: PrintItem[] } {
   const paper = cs.paper_size;
   const front = printItems(placed, matId, "front", paper);
   const marks = matAlignment(cs);
   return {
     paper,
+    margin: cs.print_margin,
     front: marks ? [...front, ...alignmentItems(marks)] : front,
     back: printItems(placed, matId, "back", paper),
   };
@@ -192,8 +209,9 @@ export function allMatPages(mats: { name: string; print: ReturnType<typeof matPr
   const printing = mats.filter((m) => m.print.front.length || m.print.back.length);
   const duplex = printing.some((m) => m.print.back.length);
   return printing.flatMap(({ print }) => {
-    const front: PrintPage = { side: "front", items: print.front, paper: print.paper };
-    return duplex ? [front, { side: "back", items: print.back, paper: print.paper }] : [front];
+    const { paper, margin } = print;
+    const front: PrintPage = { side: "front", items: print.front, margin, paper };
+    return duplex ? [front, { side: "back", items: print.back, margin, paper }] : [front];
   });
 }
 
@@ -206,6 +224,21 @@ export function allMatPages(mats: { name: string; print: ReturnType<typeof matPr
 export function pageShift(side: Side, offsets: PrintOffsets): Vec {
   const o = side === "front" ? offsets.front : offsets.back;
   return { x: side === "front" ? o.x : -o.x, y: o.y };
+}
+
+/** `pages` to export as a PDF: what {@link printDocument} prints, for the backend to draw. */
+export function pdfPages(paper: Size, pages: PrintPage[], offsets: PrintOffsets = NO_OFFSETS): PdfPage[] {
+  return pages.map((p) => {
+    const shift = pageShift(p.side, offsets);
+    const items = p.items.map(({ path, filled, color, image, matrix }) => ({
+      path,
+      filled,
+      color,
+      image,
+      matrix: [...multiply([1, 0, 0, 1, shift.x, shift.y], matrix)] as PdfItem["matrix"],
+    }));
+    return { size: p.paper ?? paper, margin: Math.max(0, p.margin), items };
+  });
 }
 
 /**
@@ -226,7 +259,7 @@ export function printDocument(
   const body = pages
     .map((p) => {
       const pp = p.paper ?? paper;
-      return `<div class="page${named ? ` ${sizeClass(pp)}` : ""}">${pageSvg(pp, p.items, pageShift(p.side, offsets))}</div>`;
+      return `<div class="page${named ? ` ${sizeClass(pp)}` : ""}">${pageSvg(pp, p.margin, p.items, pageShift(p.side, offsets))}</div>`;
     })
     .join("");
   const sizeRules = named

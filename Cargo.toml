@@ -42,6 +42,15 @@ tauri = { version = "2", features = ["protocol-asset"] }
 tauri-build = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 
+# Picture codecs are far too slow unoptimized, even while developing.
+[profile.dev.package]
+image.opt-level = 3
+png.opt-level = 3
+fdeflate.opt-level = 3
+flate2.opt-level = 3
+miniz_oxide.opt-level = 3
+zune-jpeg.opt-level = 3
+
 # Smaller, faster installer builds.
 [profile.release]
 codegen-units = 1

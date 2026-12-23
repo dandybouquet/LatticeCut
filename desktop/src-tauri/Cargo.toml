@@ -18,12 +18,22 @@ latticecut-core.workspace = true
 latticecut-device.workspace = true
 latticecut-plugin.workspace = true
 latticecut-sim.workspace = true
+base64.workspace = true
+# BMP too: the webview shows them, so pages can have them.
+image = { workspace = true, features = ["bmp"] }
+kurbo.workspace = true
+pdf-writer = "0.12"
 serde.workspace = true
 serde_json.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
 tokio.workspace = true
 ts-rs.workspace = true
+
+# The versions tauri uses, to reach its webview's print settings.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = "2"
 
 [dev-dependencies]
 tempfile.workspace = true

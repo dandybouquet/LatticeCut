@@ -8,9 +8,11 @@ import type { ImportSettings } from "./generated/ImportSettings";
 import type { LogLevel } from "./generated/LogLevel";
 import type { LogLocation } from "./generated/LogLocation";
 import type { MaterialLibrary } from "./generated/MaterialLibrary";
+import type { PdfPage } from "./generated/PdfPage";
 import type { Point } from "./generated/Point";
 import type { PrintOffsets } from "./generated/PrintOffsets";
 import type { Project } from "./generated/Project";
+import type { Size } from "./generated/Size";
 
 /** True when running inside the Tauri shell rather than a plain browser. */
 export const inTauri = isTauri();
@@ -62,6 +64,16 @@ export function setCutSettings(cutSettings: CutSettings): Promise<AppSettings> {
 /** Replaces and saves the printed-page offsets, inches, as seen from the front. */
 export function setPrintOffsets(offsets: PrintOffsets): Promise<AppSettings> {
   return invoke<AppSettings>("set_print_offsets", { offsets });
+}
+
+/** Sets the paper size of the next print, for webviews that ignore the document's `@page`. */
+export async function setPrintPaper(paper: Size): Promise<void> {
+  if (inTauri) await invoke("set_print_paper", { width: paper.width, height: paper.height });
+}
+
+/** Writes pages (see `pdfPages`) to a PDF. */
+export function exportPdf(path: string, title: string, pages: PdfPage[]): Promise<void> {
+  return invoke("export_pdf", { path, title, pages });
 }
 
 /** Replaces and saves the print alignment offset, inches. */

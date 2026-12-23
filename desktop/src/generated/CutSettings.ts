@@ -31,6 +31,11 @@ paper_size: Size,
  */
 margin: number, 
 /**
+ * Edge of the paper left unprinted, inches: art reaching into it is cut
+ * off there when printed. It doesn't limit where pieces go.
+ */
+print_margin: number, 
+/**
  * Print alignment marks in the paper's corners and scan them before
  * cutting.
  */

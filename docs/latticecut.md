@@ -459,7 +459,7 @@ and resets the "cut" marks.
     everything again.
   - Pieces too big for a mat go alone on a new mat, at its top-left.
 - **Mat settings:** the mat's cut settings (material, mat size, tools, paper
-  size, margin). Each cut setting can be left as Default to inherit from the
+  size, cut and print margins). Each cut setting can be left as Default to inherit from the
   layout, file or app settings. The layout's cut settings are below; the file's
   are under File > Properties.
 - The trash button in the Mats header deletes the selected mat and its
@@ -534,10 +534,22 @@ out.
   print item on top (images, or filled paths for vector print pieces).
 - **Printing:** Print front, Print back, or Print double-sided (two pages; set
   the printer to flip on the long edge). The pages are an HTML document with
-  `@page` at the paper size, printed from a hidden iframe at real size.
-- **Cropping:** each page, the preview and the mat thumbnails are drawn in a
-  viewport the size of the paper, so anything reaching past an edge is left out
-  (`croppedSvg`).
+  `@page` at the paper size, printed from a hidden iframe at real size. WebKitGTK
+  (Linux) ignores `@page` and shrinks pages into the printer's margins, so there
+  the app sets the paper size with no margins itself (`src-tauri/src/print.rs`);
+  changing the paper size in the print dialog brings the margins back.
+- **Export to PDF:** every mat's pages as Print all prints them (front then back
+  for each if any mat prints a back), in one PDF. `src-tauri/src/pdf.rs` draws
+  it from the pages' items (`pdfPages`), not through the webview, so it is
+  always real size, and stores each picture once. The file asks viewers not to
+  scale it and to print double-sided on the long edge; not every viewer listens.
+- **Print margin:** `print_margin`, a cut setting (default 0.25 in) that
+  cascades like the others, is the edge of the paper left unprinted. Each page
+  (printed or PDF), the preview and the mat thumbnails are cropped to the paper
+  inset by it (`croppedSvg`; `margin` in `pdf.rs`), after any print offset.
+  Nothing is moved or scaled, so the print still lines up with the cut, and
+  pieces can still be placed there. The preview shows it as a dashed line. Set
+  it to at least the printer's own margin.
 - **Print offsets:** `print_offsets` in `settings.toml` (Edit > Preferences)
   shifts each printed side, front and back, both given as seen from the front of
   the sheet, to cancel where the printer puts it. A duplex printer may put the

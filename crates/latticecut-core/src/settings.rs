@@ -26,6 +26,9 @@ pub const DEFAULT_PAPER: Size = Size::new(12.0, 12.0);
 /// Default margin around the paper's edge, inches.
 pub const DEFAULT_MARGIN: f64 = 0.25;
 
+/// Default edge of the paper left unprinted, inches.
+pub const DEFAULT_PRINT_MARGIN: f64 = 0.25;
+
 /// Default alignment mark width, inches.
 pub const DEFAULT_ALIGNMENT_WIDTH: f64 = 1.0;
 
@@ -55,6 +58,9 @@ pub struct CutSettings {
     pub paper_size: Size,
     /// Margin inside the paper's edge that pieces must stay out of, inches.
     pub margin: f64,
+    /// Edge of the paper left unprinted, inches: art reaching into it is cut
+    /// off there when printed. It doesn't limit where pieces go.
+    pub print_margin: f64,
     /// Print alignment marks in the paper's corners and scan them before
     /// cutting.
     pub scan_alignment: bool,
@@ -73,6 +79,7 @@ impl Default for CutSettings {
             score_tool: ToolKind::Scorer,
             paper_size: DEFAULT_PAPER,
             margin: DEFAULT_MARGIN,
+            print_margin: DEFAULT_PRINT_MARGIN,
             scan_alignment: false,
             alignment_width: DEFAULT_ALIGNMENT_WIDTH,
             alignment_thickness: DEFAULT_ALIGNMENT_THICKNESS,
@@ -130,6 +137,10 @@ pub struct CutSettingsOverride {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub margin: Option<f64>,
+    /// Edge of the paper left unprinted, inches.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub print_margin: Option<f64>,
     /// Print and scan alignment marks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -169,6 +180,9 @@ impl CutSettingsOverride {
         }
         if let Some(v) = self.margin {
             settings.margin = v;
+        }
+        if let Some(v) = self.print_margin {
+            settings.print_margin = v;
         }
         if let Some(v) = self.scan_alignment {
             settings.scan_alignment = v;
@@ -582,6 +596,20 @@ mod tests {
         assert_eq!(force("light_cardstock"), 200.0);
         assert_eq!(force("medium_cardstock"), 300.0);
         assert_eq!(force("heavy_cardstock"), 300.0);
+    }
+
+    #[test]
+    fn print_margin_defaults_and_cascades() {
+        // Settings saved before it existed get the default.
+        let old: CutSettings = toml::from_str("margin = 0.5").unwrap();
+        assert_eq!((old.margin, old.print_margin), (0.5, 0.25));
+        let level = CutSettingsOverride {
+            print_margin: Some(0.2),
+            ..Default::default()
+        };
+        let set = old.resolve(&[&level]);
+        assert_eq!((set.margin, set.print_margin), (0.5, 0.2));
+        assert_eq!(set.usable_area(), old.usable_area());
     }
 
     #[test]

@@ -66,11 +66,11 @@ function setMatSize(e: Event) {
   set("Mat size", "mat_size", size && { ...size });
 }
 
-function setMargin(e: Event) {
+function setMargin(label: string, key: "margin" | "print_margin", e: Event) {
   const raw = value(e).trim();
   const v = Number(raw);
-  if (raw === "") set("Margin", "margin", undefined);
-  else if (Number.isFinite(v) && v >= 0) set("Margin", "margin", v);
+  if (raw === "") set(label, key, undefined);
+  else if (Number.isFinite(v) && v >= 0) set(label, key, v);
 }
 
 function setPaperPreset(e: Event) {
@@ -179,18 +179,35 @@ const alignmentWarning = computed(() => {
     </div>
   </div>
 
-  <label class="block">
-    <span class="field-label">Margin (in)</span>
-    <input
-      class="field font-mono"
-      type="number"
-      min="0"
-      step="0.125"
-      :placeholder="`Default (${inherited.margin})`"
-      :value="settings.margin ?? ''"
-      @change="setMargin"
+  <div class="grid grid-cols-2 gap-2">
+    <label class="block" title="Pieces are kept this far inside the paper's edge, and nothing past it is cut">
+      <span class="field-label">Cut margin (in)</span>
+      <input
+        class="field font-mono"
+        type="number"
+        min="0"
+        step="0.125"
+        :placeholder="`Default (${inherited.margin})`"
+        :value="settings.margin ?? ''"
+        @change="setMargin('Cut margin', 'margin', $event)"
+      >
+    </label>
+    <label
+      class="block"
+      title="Nothing is printed this close to the paper's edge. Doesn't limit where pieces go; set it to at least your printer's own margin"
     >
-  </label>
+      <span class="field-label">Print margin (in)</span>
+      <input
+        class="field font-mono"
+        type="number"
+        min="0"
+        step="any"
+        :placeholder="`Default (${inherited.print_margin})`"
+        :value="settings.print_margin ?? ''"
+        @change="setMargin('Print margin', 'print_margin', $event)"
+      >
+    </label>
+  </div>
 
   <div class="grid grid-cols-2 gap-2">
     <label class="block">

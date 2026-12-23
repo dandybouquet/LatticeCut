@@ -28,10 +28,10 @@ const placed = computed(() =>
 const settingsOf = (m: Mat) => matCutSettings(doc.project, layout.value!, m, editor.appCutSettings);
 /** The page to show for a mat in print mode: the front, or the back if only that prints. */
 function printPage(m: Mat) {
-  const paper = settingsOf(m).paper_size;
+  const { paper_size: paper, print_margin: margin } = settingsOf(m);
   const front = printItems(placed.value, m.id, "front", paper);
   const items = front.length ? front : printItems(placed.value, m.id, "back", paper);
-  return { paper, items, markup: croppedSvg(paper, items.map(itemSvg).join("")) };
+  return { paper, items, markup: croppedSvg(paper, margin, items.map(itemSvg).join("")) };
 }
 const pages = computed(() => new Map((layout.value?.mats ?? []).map((m) => [m.id, printPage(m)])));
 const pageOf = (m: Mat) => pages.value.get(m.id)!;

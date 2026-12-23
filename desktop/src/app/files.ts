@@ -1,6 +1,7 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { importSvg, importSvgText, inTauri, newProject, openProject, saveProject } from "../bridge";
+import { exportPdf, importSvg, importSvgText, inTauri, newProject, openProject, saveProject } from "../bridge";
 import type { ImportResponse } from "../generated/ImportResponse";
+import type { PdfPage } from "../generated/PdfPage";
 import type { Project } from "../generated/Project";
 import type { Vec } from "../geometry/matrix";
 import { imageDensity, imagePrintPiece, imageSize, sniffImageType } from "../model/image";
@@ -10,6 +11,7 @@ import { useNotices } from "../stores/notices";
 import { confirmDialog } from "./dialogs";
 
 const PROJECT_FILTER = [{ name: "LatticeCut project", extensions: ["lcut"] }];
+const PDF_FILTER = [{ name: "PDF document", extensions: ["pdf"] }];
 const SVG_FILTER = [{ name: "SVG image", extensions: ["svg"] }];
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -89,6 +91,24 @@ export function useFiles() {
 
   async function saveFile(): Promise<boolean> {
     return doc.path ? write(doc.path) : saveFileAs();
+  }
+
+  /** Asks where to save `pages` (see `pdfPages`) as a PDF called `title`, next to the project by default. */
+  async function exportPdfAs(title: string, pages: PdfPage[]) {
+    if (needsDesktop("Exporting")) return;
+    const folder = doc.path?.match(/^.*[\\/]/)?.[0] ?? "";
+    const name = title.replace(/[\\/:*?"<>|]/g, "_").trim() || "Print";
+    const chosen = await save({ filters: PDF_FILTER, defaultPath: `${folder}${name}.pdf` });
+    if (!chosen) return;
+    const path = chosen.toLowerCase().endsWith(".pdf") ? chosen : `${chosen}.pdf`;
+    try {
+      await exportPdf(path, title, pages);
+      notices.info(
+        `Exported ${baseName(path)}, ${pages.length} page(s). Print it at 100%, without fitting to the page.`,
+      );
+    } catch (e) {
+      notices.error(`Couldn't export ${baseName(path)}: ${message(e)}`);
+    }
   }
 
   /**
@@ -188,6 +208,7 @@ export function useFiles() {
     openFile,
     saveFile,
     saveFileAs,
+    exportPdfAs,
     importSvgFile,
     importSvgPaths,
     importSvgFiles,
