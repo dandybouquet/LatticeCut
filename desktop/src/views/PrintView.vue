@@ -12,12 +12,12 @@ import { layoutGeometry, matCutSettings } from "../model/layout";
 import {
   allMatPages,
   croppedSvg,
-  imagesLoaded,
   itemOutlineSvg,
   itemSvg,
   matPrint,
   type PrintItem,
   type PrintPage,
+  paintImages,
   printDocument,
   type Side,
 } from "../model/print";
@@ -157,13 +157,16 @@ function printPages(title: string, list: PrintPage[]) {
   win.document.open();
   win.document.write(html);
   win.document.close();
-  const go = () => {
+  const go = (removeImages: () => void) => {
     win.focus();
     win.print();
     // Printing is synchronous in most webviews; leave time for the dialog otherwise.
-    setTimeout(() => frame.remove(), 60_000);
+    setTimeout(() => {
+      frame.remove();
+      removeImages();
+    }, 60_000);
   };
-  void imagesLoaded(win.document).then(go);
+  void paintImages(win.document, document).then(go);
 }
 </script>
 

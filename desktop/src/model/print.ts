@@ -248,20 +248,42 @@ svg { display: block; }
 }
 
 /**
- * Resolves once every picture in a just-written {@link printDocument} has
- * loaded or failed; printing sooner leaves them blank. Call it right after
- * writing the document, before any load event can fire. Pictures are SVG
- * `<image>` elements, which `document.images` leaves out and the document's
- * own load event doesn't wait for.
+ * Gets every picture in a just-written {@link printDocument} ready to print:
+ * resolves once each has loaded (or failed) and been painted. Pictures are
+ * SVG `<image>` elements, which `document.images` leaves out and the
+ * document's own load event doesn't wait for.
+ *
+ * Each is loaded through a 1px `<img>` behind the page in `host`, the
+ * visible document, for WebKitGTK's sake:
+ *
+ * - An `<image>` that is already cached (the preview shows the same
+ *   pictures) fires its load event while the document is written, before
+ *   anything can listen for it.
+ * - A picture that was never painted on screen prints blank.
+ *
+ * Returns a function that removes them; call it after printing.
  */
-export async function imagesLoaded(doc: Document): Promise<void> {
-  await Promise.all(
-    [...doc.querySelectorAll("image")].map(
-      (im) =>
-        new Promise<void>((resolve) => {
-          im.addEventListener("load", () => resolve(), { once: true });
-          im.addEventListener("error", () => resolve(), { once: true });
-        }),
-    ),
+export async function paintImages(doc: Document, host: Document): Promise<() => void> {
+  const hrefs = new Set([...doc.querySelectorAll("image")].map((im) => im.getAttribute("href") ?? ""));
+  hrefs.delete("");
+  if (!hrefs.size) return () => {};
+  const box = host.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  box.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;z-index:-1";
+  const loads = [...hrefs].map(
+    (href) =>
+      new Promise<void>((resolve) => {
+        const img = host.createElement("img");
+        img.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px";
+        img.addEventListener("load", () => resolve(), { once: true });
+        img.addEventListener("error", () => resolve(), { once: true });
+        img.src = href;
+        box.append(img);
+      }),
   );
+  host.body.append(box);
+  await Promise.all(loads);
+  // The second frame starts once the first, with the pictures in it, is painted.
+  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  return () => box.remove();
 }

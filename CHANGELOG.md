@@ -12,6 +12,10 @@ and this project adheres to
 
 - Linux AppImage (x86-64).
 
+### Fixed
+
+- Print view: printing pictures on Linux did nothing, or left them blank.
+
 ## [0.4.0] - 2026-12-23
 
 First public release.

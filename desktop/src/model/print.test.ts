@@ -1,14 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { apply, type Matrix } from "../geometry/matrix";
 import { layoutGeometry } from "./layout";
 import {
   allMatPages,
-  imagesLoaded,
   itemSvg,
   outlineClipId,
   type PrintItem,
   pageShift,
   pageSvg,
+  paintImages,
   printDocument,
   printItems,
   printsOn,
@@ -137,16 +137,46 @@ describe("print then cut", () => {
     expect(outlineClipId("M0 0 L1 0 Z")).not.toBe(id);
   });
 
-  it("waits for every SVG image to load or fail before printing", async () => {
-    const images = [new EventTarget(), new EventTarget()];
+  it("waits for every picture to load or fail, and be painted, before printing", async () => {
+    // The <image> elements never fire: cached ones may have loaded already.
+    const images = ["a.png", "b.png", "a.png", ""].map((href) => ({ getAttribute: () => href }));
     const doc = { querySelectorAll: (q: string) => (q === "image" ? images : []) } as unknown as Document;
-    let done = false;
-    const ready = imagesLoaded(doc).then(() => (done = true));
-    images[0].dispatchEvent(new Event("load"));
-    await new Promise((r) => setTimeout(r));
-    expect(done).toBe(false);
-    images[1].dispatchEvent(new Event("error"));
-    await ready;
-    expect(done).toBe(true);
+    const loads: (EventTarget & { src?: string })[] = [];
+    const box = { style: {}, setAttribute: vi.fn(), append: vi.fn(), remove: vi.fn() };
+    const host = {
+      createElement: (tag: string) => {
+        if (tag !== "img") return box;
+        const img = Object.assign(new EventTarget(), { style: {} });
+        loads.push(img);
+        return img;
+      },
+      body: { append: vi.fn() },
+    } as unknown as Document;
+    const frames: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (f: () => void) => frames.push(f));
+    const tick = () => new Promise((r) => setTimeout(r));
+    try {
+      let done = false;
+      const ready = paintImages(doc, host).then((remove) => {
+        done = true;
+        return remove;
+      });
+      expect(loads.map((l) => l.src)).toEqual(["a.png", "b.png"]);
+      loads[0].dispatchEvent(new Event("load"));
+      await tick();
+      expect(frames).toHaveLength(0);
+      loads[1].dispatchEvent(new Event("error"));
+      await tick();
+      frames.shift()?.();
+      await tick();
+      expect(done).toBe(false);
+      frames.shift()?.();
+      const remove = await ready;
+      expect(box.remove).not.toHaveBeenCalled();
+      remove();
+      expect(box.remove).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
