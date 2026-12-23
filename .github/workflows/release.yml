@@ -1,0 +1,152 @@
+# Manual release from main. See "Releasing" in README.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: Exact version, e.g. 0.4.0 (overrides the choice above)
+        type: string
+        required: false
+      dry_run:
+        description: Dry run (build the installers, publish nothing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+    steps:
+      - name: Only release from main
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Choose the main branch to release, or tick dry run"
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Set the version and date the changelog
+        id: prepare
+        env:
+          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          python scripts/release.py --bump "$BUMP" --version "$VERSION" --notes notes.md
+          { echo '## Release notes'; cat notes.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Cargo.lock matches the new version
+        run: cargo metadata --locked --format-version 1 > /dev/null
+      - run: pnpm --dir desktop install --frozen-lockfile
+      - run: pnpm --dir desktop tauri build
+      - name: Collect the installers
+        run: |
+          mkdir installers
+          cp target/release/bundle/nsis/*.exe target/release/bundle/msi/*.msi installers/
+          cd installers && sha256sum --text * > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers
+          path: installers
+          if-no-files-found: error
+
+  publish:
+    needs: [checks, build]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: v${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: installers
+          path: target/installers
+      - name: Commit the version
+        run: |
+          python3 scripts/release.py --version "$VERSION" --notes target/notes.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Release $TAG" -- Cargo.toml Cargo.lock CHANGELOG.md
+      # Upload everything to a draft first, so a failed upload leaves no tag.
+      - name: Draft the GitHub release
+        run: |
+          # The tag doesn't exist yet, so a release with this name is a leftover draft.
+          gh release delete "$TAG" --yes 2> /dev/null || true
+          gh release create "$TAG" target/installers/* --draft --target main \
+            --title "LatticeCut $TAG" --notes-file target/notes.md
+      - name: Push main and the tag
+        run: |
+          git tag -a "$TAG" -m "LatticeCut $TAG"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+      - name: Publish the GitHub release
+        run: gh release edit "$TAG" --draft=false --latest
+
+  sync-develop:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge main into develop
+        run: |
+          # Entries added to develop after it was merged into main would end up
+          # under the released version, so leave that merge to a person.
+          base=$(git merge-base "$GITHUB_SHA" origin/develop)
+          if ! git diff --quiet "$base" origin/develop -- CHANGELOG.md; then
+            echo "::error::CHANGELOG.md changed on develop during the release. The release is published; merge main into develop by hand and keep the new entries under Unreleased."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch develop
+          git merge --no-edit origin/main
+          git push origin develop
+
+  docs:
+    needs: [build, publish]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
+    with:
+      ref: v${{ needs.build.outputs.version }}

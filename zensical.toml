@@ -1,6 +1,7 @@
 [project]
 site_name = "LatticeCut"
 site_description = "Machine-agnostic die-cutting desktop app"
+site_url = "https://dandybouquet.github.io/LatticeCut/"
 extra_css = ["stylesheets/extra.css"]
 
 nav = [{ "Home" = "index.md" }, { "LatticeCut" = "latticecut.md" }]

@@ -19,13 +19,15 @@ machine drivers apart from a simulator. Each machine's driver is a separate
 
 ## Installation
 
-Build the Windows installers (see Development below for the tools):
+Download an installer from the
+[latest release](https://github.com/dandybouquet/LatticeCut/releases/latest), or
+build them yourself (see Development below for the tools):
 
 ```bash
 pnpm --dir desktop tauri build
 ```
 
-This writes two installers. Either one installs LatticeCut for the current user
+There are two installers. Either one installs LatticeCut for the current user
 with no admin rights, adds a Start menu entry, and registers `.lcut` files to
 open in LatticeCut:
 
@@ -73,6 +75,7 @@ Checks:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+pnpm --dir desktop exec biome ci ..
 pnpm --dir desktop typecheck
 pnpm --dir desktop test
 ```
@@ -82,3 +85,33 @@ Docs:
 ```bash
 uv run zensical serve
 ```
+
+Each release publishes them to <https://dandybouquet.github.io/LatticeCut/>,
+with the Rust API docs for driver authors under
+[`/api/`](https://dandybouquet.github.io/LatticeCut/api/).
+
+## Releasing
+
+Work happens on `develop`; `main` holds released code. As you work, describe
+changes under "Unreleased" in [CHANGELOG.md](CHANGELOG.md). To release:
+
+1. Merge `develop` into `main` and push. This publishes nothing.
+
+   ```bash
+   git switch main && git pull && git merge develop && git push
+   git switch develop
+   ```
+
+2. On GitHub, open Actions > Release > Run workflow and choose `main`. Pick
+   which part of the version to raise, or type an exact version. Before 1.0, use
+   minor for features and breaking changes, and patch for fixes.
+3. When it finishes, run `git pull` on `develop`.
+
+The workflow runs the checks, sets the version in `Cargo.toml` and `Cargo.lock`,
+moves the "Unreleased" notes under the new version, builds the installers, tags
+`main`, publishes the GitHub release and docs, and merges `main` back into
+`develop`. Nothing is pushed unless the checks and build pass.
+
+Leave CHANGELOG.md on `develop` alone between steps 1 and 3; otherwise the last
+merge stops and has to be done by hand. Tick "Dry run" to build the installers
+without publishing; that works from any branch.

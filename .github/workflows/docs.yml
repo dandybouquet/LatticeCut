@@ -1,0 +1,50 @@
+# Publishes the docs site to GitHub Pages, with the Rust API docs under /api/.
+# Runs after each release, or by hand from main.
+name: Docs
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag to build the docs from
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: uv run zensical build
+      - run: cargo doc --workspace --exclude latticecut-desktop --no-deps --locked
+      - name: Add the API docs to the site
+        run: |
+          cp -r target/doc site/api
+          echo '<meta http-equiv="refresh" content="0; url=latticecut_plugin/index.html">' > site/api/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

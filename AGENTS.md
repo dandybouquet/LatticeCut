@@ -30,6 +30,13 @@ LatticeCut is a machine-agnostic die-cutting desktop app.
   leave this to a human operator. Develop and test against the simulator
   (`latticecut-sim`)
 
+## Changelog and releases
+
+- Commit to `develop`; `main` only receives merges for a release
+- Add user-visible changes under "Unreleased" in `CHANGELOG.md`
+- The version in the root `Cargo.toml` is the only one; the Release workflow
+  sets it (see "Releasing" in `README.md`)
+
 ## Driver plugins
 
 - Machine drivers are separate plugins in their own repositories, loaded at
