@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Linux AppImage (x86-64).
+
 ## [0.4.0] - 2026-12-23
 
 First public release.

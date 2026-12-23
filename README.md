@@ -39,11 +39,25 @@ installing. Settings and material presets are stored in `%APPDATA%\LatticeCut\`,
 and are created from built-in defaults on first run. Logs are in
 `%LOCALAPPDATA%\LatticeCut\logs\`.
 
+On Linux (x86-64), download the `.AppImage` instead. It needs no installation:
+make it executable and run it.
+
+```bash
+chmod +x LatticeCut_*.AppImage
+./LatticeCut_*.AppImage
+```
+
+It doesn't add a menu entry or register `.lcut` files. Settings are in
+`~/.config/LatticeCut/` and logs in `~/.local/share/LatticeCut/logs/`. To build
+it, install
+[Tauri's Linux packages](https://v2.tauri.app/start/prerequisites/#linux) and
+run `pnpm --dir desktop tauri build --bundles appimage` on Linux.
+
 To use a machine, install its driver plugin: copy the plugin's folder (its
-executable and `plugin.toml`) to `%APPDATA%\LatticeCut\plugins\<id>\` and
-restart LatticeCut. The driver then appears in the device picker. While
-developing a driver, point the `LATTICECUT_PLUGIN_PATH` environment variable at
-its folder instead.
+executable and `plugin.toml`) to `%APPDATA%\LatticeCut\plugins\<id>\`
+(`~/.config/LatticeCut/plugins/<id>/` on Linux) and restart LatticeCut. The
+driver then appears in the device picker. While developing a driver, point the
+`LATTICECUT_PLUGIN_PATH` environment variable at its folder instead.
 
 ## Layout
 

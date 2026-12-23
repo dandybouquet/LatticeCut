@@ -771,6 +771,11 @@ installers. The bundle settings are in `desktop/src-tauri/tauri.conf.json`.
 - Both register the `.lcut` extension as "LatticeCut project".
 - The Tauri CLI downloads NSIS and WiX the first time it builds them.
 
+**Linux:** the Release workflow also builds an AppImage with
+`tauri build --bundles appimage`, on the oldest Ubuntu that has WebKitGTK 4.1 so
+it runs on older systems too. It bundles WebKitGTK and doesn't register `.lcut`
+files.
+
 **Opening files:** double-clicking a `.lcut` file starts LatticeCut with the
 path as an argument. The backend keeps the first `.lcut` argument, and the
 frontend asks for it once at startup (`take_startup_file`) and opens it. A

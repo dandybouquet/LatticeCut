@@ -29,10 +29,20 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   build:
-    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis,msi
+          # The oldest Ubuntu with WebKitGTK 4.1: an AppImage needs a glibc at
+          # least as new as the one it was built with.
+          - os: ubuntu-22.04
+            bundles: appimage
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
+    # Every build works out the same version.
     outputs:
       version: ${{ steps.prepare.outputs.version }}
     steps:
@@ -62,18 +72,25 @@ jobs:
           cache: pnpm
           cache-dependency-path: desktop/pnpm-lock.yaml
       - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Install Tauri's Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file
       - name: Cargo.lock matches the new version
         run: cargo metadata --locked --format-version 1 > /dev/null
       - run: pnpm --dir desktop install --frozen-lockfile
-      - run: pnpm --dir desktop tauri build
+      - run: pnpm --dir desktop tauri build --bundles ${{ matrix.bundles }}
       - name: Collect the installers
         run: |
           mkdir installers
-          cp target/release/bundle/nsis/*.exe target/release/bundle/msi/*.msi installers/
-          cd installers && sha256sum --text * > SHA256SUMS.txt
+          find target/release/bundle -type f \( -name '*-setup.exe' -o -name '*.msi' -o -name '*.AppImage' \) \
+            -exec cp {} installers/ \;
+          ls -l installers
       - uses: actions/upload-artifact@v7
         with:
-          name: installers
+          name: installers-${{ runner.os }}
           path: installers
           if-no-files-found: error
 
@@ -94,8 +111,14 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
-          name: installers
+          pattern: installers-*
           path: target/installers
+          merge-multiple: true
+      - name: Check every installer is there and add checksums
+        run: |
+          cd target/installers
+          ls -- *-setup.exe *.msi *.AppImage
+          sha256sum -- * > SHA256SUMS.txt
       - name: Commit the version
         run: |
           python3 scripts/release.py --version "$VERSION" --notes target/notes.md
