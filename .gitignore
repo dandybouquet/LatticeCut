@@ -1,0 +1,17 @@
+
+# Ignore uv.lock since python is only for zensical
+uv.lock
+
+# Cache files
+.*cache/
+*.pyc
+__pycache__/
+
+# Build artifacts
+target/
+site/
+desktop/dist
+desktop/node_modules
+
+# Agent config
+.claude

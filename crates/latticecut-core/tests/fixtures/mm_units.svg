@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 100 x 50 mm page with a 1:1 mm viewBox, no ids or labels. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 100 50">
+  <rect x="25.4" y="0" width="25.4" height="12.7" fill="#123456" />
+  <g>
+    <rect transform="scale(2)" x="0" y="25.4" width="12.7" height="12.7"
+          fill="none" stroke="#123456" />
+    <path d="M 50.8,25.4 C 50.8,38.1 63.5,38.1 63.5,25.4" fill="none" stroke="#abcdef" />
+  </g>
+</svg>

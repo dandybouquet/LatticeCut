@@ -1,0 +1,27 @@
+[package]
+name = "latticecut-core"
+description = "LatticeCut document model, file I/O, SVG import and cut-job building"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+image.workspace = true
+i_overlay.workspace = true
+kurbo.workspace = true
+latticecut-device.workspace = true
+regex.workspace = true
+roxmltree.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+ts-rs.workspace = true
+usvg.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

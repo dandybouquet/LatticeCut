@@ -1,0 +1,16 @@
+# Store and check out text files with LF on every platform, so formatters
+# (Biome, rustfmt) and the working tree agree regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Binary assets: never convert or diff as text.
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

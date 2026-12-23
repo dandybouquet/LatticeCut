@@ -1,0 +1,45 @@
+# LatticeCut app settings.
+
+recent_files = []
+
+# Default cut settings. Projects, layouts and mats can override each field.
+[cut_settings]
+material = "medium_cardstock"
+mat_size = { width = 12.0, height = 12.0 }
+cut_tool = "blade"
+score_tool = "scorer"
+paper_size = { width = 12.0, height = 12.0 }
+margin = 0.25
+# Print alignment marks in the paper's corners and scan them before cutting.
+scan_alignment = false
+alignment_width = 1.0
+alignment_thickness = 0.0625
+
+# Print alignment offset, inches: added to the correction found from the
+# printed marks, to calibrate where the blade cuts relative to the sensor.
+alignment_offset = { x = 0.0, y = 0.0 }
+
+# Shifts applied to printed pages, inches, both as seen from the front of the
+# sheet (x right, y down), to cancel where the printer puts each side.
+[print_offsets]
+front = { x = 0.0, y = 0.0 }
+back = { x = 0.0, y = 0.0 }
+
+[import]
+# How far a masked print's art reaches past the cut outline, inches.
+masked_bleed = 0.125
+
+# Patterns matched (ignoring case) against SVG labels or ids on import to set
+# each piece's action. Leave a pattern empty to turn that rule off.
+[import.regexes]
+cut = '^\s*cut'
+score = '^\s*score|score\s*$'
+draw = '^\s*draw|draw\s*$'
+guide = '^\s*guide|guide\s*$'
+print = '^\s*print|print\s*$'
+print_front = 'print[\s_-]*front|front[\s_-]*print'
+print_back = 'print[\s_-]*back|back[\s_-]*print'
+attach = '^\s*(&|attach)'
+ignore = '^\s*#'
+# Images cut up and attached to every cut shape they cover.
+mask = 'mask'

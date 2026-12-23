@@ -1,0 +1,26 @@
+# Default material presets
+#
+# Each preset has a stable key (the table name), a display name, a type
+# that groups it in the material picker, and a cutting force in
+# grams-force. Drivers turn the force into their own units; a driver's
+# calibration.toml can set its own per-material values by the same key.
+
+[materials.copy_paper]
+name = "Copy Paper - 20 lb (75 gsm)"
+type = "Paper"
+force = 100
+
+[materials.light_cardstock]
+name = "Light Cardstock - 65 lb (176 gsm)"
+type = "Cardstock"
+force = 200
+
+[materials.medium_cardstock]
+name = "Medium Cardstock - 80 lb (216 gsm)"
+type = "Cardstock"
+force = 300
+
+[materials.heavy_cardstock]
+name = "Heavy Cardstock - 100 lb (270 gsm)"
+type = "Cardstock"
+force = 300

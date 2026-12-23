@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- 6 x 6 in page, 96 user units per inch, laid out like an Inkscape file. -->
+<svg
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   width="6in"
+   height="6in"
+   viewBox="0 0 576 576"
+   id="svg1">
+  <sodipodi:namedview id="namedview1" inkscape:document-units="in" />
+  <defs id="defs1" />
+  <g inkscape:groupmode="layer" inkscape:label="Cut layer" id="layer1">
+    <rect id="rect1" inkscape:label="Box outline" x="96" y="96" width="192" height="96"
+          style="fill:none;stroke:#ff0000;stroke-width:1" />
+    <circle id="circle1" cx="384" cy="144" r="48" style="fill:#0000ff;stroke:none" />
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Score lines" id="layer2"
+     transform="translate(96,0)">
+    <path id="path1" d="M 0,96 H 192" style="fill:none;stroke:#ff0000" />
+    <path id="path2" inkscape:label="cut tab" d="M 0,192 H 96" stroke="#00ff00" fill="none" />
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Guides" id="layer3">
+    <path id="guide1" d="M 0,480 H 576" stroke="#888888" fill="none" />
+  </g>
+  <text x="10" y="500">Hello</text>
+  <rect x="0" y="0" width="10" height="10" style="display:none" />
+</svg>

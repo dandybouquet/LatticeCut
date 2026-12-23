@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+ * The app is always dark: `dark:` styles apply under the `dark` class set on
+ * <html> in index.html, rather than following the OS.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --color-accent-50: oklch(0.97 0.02 185);
+  --color-accent-500: oklch(0.65 0.13 185);
+  --color-accent-600: oklch(0.56 0.12 185);
+  --color-accent-700: oklch(0.48 0.1 185);
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    /* Makes native controls (dropdown lists, scrollbars, pickers) dark too. */
+    color-scheme: dark;
+  }
+  /* Some WebView builds ignore color-scheme for dropdown lists. */
+  .dark select option {
+    @apply bg-zinc-900 text-zinc-100;
+  }
+  body {
+    @apply overflow-hidden bg-zinc-100 text-zinc-900 antialiased select-none dark:bg-zinc-950 dark:text-zinc-100;
+  }
+}
+
+@layer components {
+  .pane {
+    @apply flex min-h-0 flex-col border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900;
+  }
+  .pane-title {
+    @apply border-b border-zinc-200 px-3 py-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400;
+  }
+  .tab {
+    @apply rounded-md px-3 py-1 text-sm font-medium text-zinc-600 transition hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none dark:text-zinc-300 dark:hover:bg-zinc-800;
+  }
+  .tool {
+    @apply inline-flex h-7 min-w-7 items-center justify-center gap-0.5 rounded px-1 text-zinc-600 transition hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800;
+  }
+  .tool-on {
+    @apply bg-accent-500/15 text-accent-700 dark:text-accent-500;
+  }
+  .field {
+    @apply w-full min-w-0 rounded border border-zinc-300 bg-white px-2 py-1 text-sm focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950;
+  }
+  .field-label {
+    @apply mb-0.5 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700;
+  }
+  .btn-primary {
+    @apply border-accent-600 bg-accent-600 text-white hover:bg-accent-700 dark:border-accent-600 dark:bg-accent-600 dark:hover:bg-accent-700;
+  }
+  /* Properties of the selection, as a toolbar row under the main toolbar. */
+  .prop-bar {
+    @apply flex min-h-9 flex-wrap items-center gap-2 border-b border-zinc-200 bg-white px-2 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-900;
+  }
+  .prop-bar .sep {
+    @apply mx-0.5 h-5 w-px bg-zinc-200 dark:bg-zinc-700;
+  }
+  .prop-label {
+    @apply flex items-center gap-1 text-zinc-500 dark:text-zinc-400;
+  }
+  .prop-field {
+    @apply rounded border border-zinc-300 bg-white px-1.5 py-0.5 text-xs text-zinc-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100;
+  }
+  .tab-active {
+    @apply bg-white text-zinc-900 shadow-sm hover:bg-white dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-800;
+  }
+}

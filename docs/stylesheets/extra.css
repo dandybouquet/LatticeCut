@@ -1,0 +1,4 @@
+/* Use the full window width instead of the theme's fixed maximum. */
+.md-grid {
+  max-width: none;
+}
