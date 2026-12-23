@@ -12,10 +12,10 @@ Features:
 - **Print view:** print layouts with customizable double-sided printing.
 - **Cut view:** Cut mats with your cutting machine.
 
-The app is intended to work with any cutting machine, but it ships with no machine
-drivers apart from a simulator. Each machine's driver is a separate **driver
-plugin**, an executable you install into LatticeCut's `plugins` folder (see
-"Driver plugins" in [docs/latticecut.md](docs/latticecut.md)).
+The app is intended to work with any cutting machine, but it ships with no
+machine drivers apart from a simulator. Each machine's driver is a separate
+**driver plugin**, an executable you install into LatticeCut's `plugins` folder
+(see "Driver plugins" in [docs/latticecut.md](docs/latticecut.md)).
 
 ## Installation
 
@@ -33,15 +33,15 @@ open in LatticeCut:
 - `target/release/bundle/msi/LatticeCut_<version>_x64_en-US.msi`
 
 The app itself is `target/release/latticecut-desktop.exe` and also runs without
-installing. Settings and material presets are stored in
-`%APPDATA%\LatticeCut\`, and are created from built-in defaults on
-first run. Logs are in `%LOCALAPPDATA%\LatticeCut\logs\`.
+installing. Settings and material presets are stored in `%APPDATA%\LatticeCut\`,
+and are created from built-in defaults on first run. Logs are in
+`%LOCALAPPDATA%\LatticeCut\logs\`.
 
 To use a machine, install its driver plugin: copy the plugin's folder (its
-executable and `plugin.toml`) to
-`%APPDATA%\LatticeCut\plugins\<id>\` and restart LatticeCut. The
-driver then appears in the device picker. While developing a driver, point the
-`LATTICECUT_PLUGIN_PATH` environment variable at its folder instead.
+executable and `plugin.toml`) to `%APPDATA%\LatticeCut\plugins\<id>\` and
+restart LatticeCut. The driver then appears in the device picker. While
+developing a driver, point the `LATTICECUT_PLUGIN_PATH` environment variable at
+its folder instead.
 
 ## Layout
 

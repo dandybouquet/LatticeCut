@@ -35,6 +35,6 @@ LatticeCut is a machine-agnostic die-cutting desktop app.
 - Machine drivers are separate plugins in their own repositories, loaded at
   runtime (`crates/latticecut-plugin`, "Driver plugins" in `docs/latticecut.md`)
 - Changing `latticecut-device` types or the plugin protocol
-  (`latticecut_plugin::wire`) affects every plugin: keep them compatible, or bump
-  `PROTOCOL_VERSION`
+  (`latticecut_plugin::wire`) affects every plugin: keep them compatible, or
+  bump `PROTOCOL_VERSION`
 - `latticecut-sim-plugin` is the reference plugin; test protocol changes with it

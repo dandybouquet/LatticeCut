@@ -57,8 +57,7 @@ export function shapeHitsRect(polylines: readonly (readonly Vec[])[], m: Matrix,
   const lines = polylines.map((line) => line.map((p) => apply(m, p)));
   for (const line of lines) {
     // Every edge of the filled area, including the closing one.
-    for (let i = 0; i < line.length; i++)
-      if (segmentHitsRect(line[i], line[(i + 1) % line.length], rect)) return true;
+    for (let i = 0; i < line.length; i++) if (segmentHitsRect(line[i], line[(i + 1) % line.length], rect)) return true;
   }
   // No edge touches the box: it is either wholly inside the filled area or outside.
   return winding(lines, { x: rect.minX, y: rect.minY }) !== 0;

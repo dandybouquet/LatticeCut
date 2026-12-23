@@ -806,8 +806,8 @@ The app config directory holds two TOML files. Each is created from the bundled
 defaults (`crates/latticecut-core/defaults/`) the first time it's read:
 
 - `settings.toml`: default cut settings, recent files and the last device.
-- `materials.toml`: presets keyed by a stable name, each with a display `name`, a
-  `type` that groups the material picker, and a `force` in grams-force. The
+- `materials.toml`: presets keyed by a stable name, each with a display `name`,
+  a `type` that groups the material picker, and a `force` in grams-force. The
   defaults cover copy paper and light, medium and heavy cardstock:
 
   ```toml
